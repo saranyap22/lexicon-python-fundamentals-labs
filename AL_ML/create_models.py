@@ -78,3 +78,9 @@ print(model.predict(pd.DataFrame({'area_m2': [70]})))
 # calc = ((coef * 70) + intercept)
 
 # -----------------------------------
+
+print(model.predict(pd.DataFrame({'area_m2': [30, 70, 120]})))
+# 1639471 kr,3166354 kr,5074958 kr
+# Calc = 120 -70 = 50 : 5074958 - (50 * coeff) = 1908604 kr
+
+# ---------------------------------------------
