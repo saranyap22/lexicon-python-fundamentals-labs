@@ -2,6 +2,7 @@ from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
 import sklearn
+import seaborn as sns
 
 DATA = Path(__file__).parent
 apt = pd.read_csv(DATA/"apartments.csv")
@@ -44,3 +45,17 @@ print(apt.head(5))
 # e) Decide if a photo shows a cat or a dog: Supervised Classification
 
 # f) Find unusual bank transactions without knowing which ones are fraud: Unsupervised Anamaly detection
+
+
+# Scatterplot Diagram
+# Pyployt version
+fig, ax = plt.subplots(figsize=(10, 5))
+
+plt.scatter(apt['area_m2'], apt['price_kr'])
+plt.show()
+
+fig, ax = plt.subplots(figsize=(10, 5))
+
+sns.scatterplot(data=apt, x='area_m2', y='price_kr', ax=ax)
+ax.set_title('The bigger apartment cost more, but the price varies')
+plt.show()
