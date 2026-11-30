@@ -1,3 +1,4 @@
+from sklearn.linear_model import LinearRegression
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -46,7 +47,7 @@ print(apt.head(5))
 
 # f) Find unusual bank transactions without knowing which ones are fraud: Unsupervised Anamaly detection
 
-
+# -------------------------------------------------------------
 # Scatterplot Diagram
 # Pyployt version
 fig, ax = plt.subplots(figsize=(10, 5))
@@ -59,3 +60,21 @@ fig, ax = plt.subplots(figsize=(10, 5))
 sns.scatterplot(data=apt, x='area_m2', y='price_kr', ax=ax)
 ax.set_title('The bigger apartment cost more, but the price varies')
 plt.show()
+
+# --------------------------------------------------------
+
+# Your first model. Train a LinearRegression with only area_m2 as the feature. Print model.coef_ and
+# model.intercept_. What does the coefficient mean in kronor?
+
+model = LinearRegression()
+model.fit(apt[['area_m2']], apt['price_kr'])
+print(model.coef_, model.intercept_)
+# Ans: Each extra sq m adds 38172 kr
+
+# ---------------------------------
+
+print(model.predict(pd.DataFrame({'area_m2': [70]})))
+# Ans: 3.16 million
+# calc = ((coef * 70) + intercept)
+
+# -----------------------------------
