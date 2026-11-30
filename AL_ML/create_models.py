@@ -1,0 +1,46 @@
+from pathlib import Path
+import pandas as pd
+import matplotlib.pyplot as plt
+import sklearn
+
+DATA = Path(__file__).parent
+apt = pd.read_csv(DATA/"apartments.csv")
+print(sklearn.__version__)
+# Ans: 1.9.1
+print(pd.__version__)
+# Ans: 3.0.5
+
+print(apt.head())
+# Ans: Top 5 rows of apt data
+
+print(apt.shape)
+# Ans: 400 rows and 9 columns
+
+print(apt['price_kr'].describe())
+# Ans: Cheapest: 4,50,000 kr, Most expensive: 54,60,000 Kr, Average: 30,61,000 kr
+
+# Which district has the highest average price? (How much a typical apartment cost among all the districts? - group by district, then find the average, sort by average decending)
+district_average = apt.groupby(
+    'district')['price_kr'].mean().sort_values(ascending=False)
+print(district_average.head(1), district_average.tail(1))
+# Ans: highest average : Centrum - 4.4 million, cheapest average: Savja - 2.7 million
+
+
+# Find the Suitable Features(X) and Label(Y). Find right ML Model(Regression / Classification)
+print(apt.head(5))
+# Ans: Features(area_m2, year_built,district), ML Model - Regression( Since the output is number)
+
+
+# For each case, say if it's supervised or unsupervised, and if supervised, regression or
+# classification.
+# a) Guess tomorrow's temperature: Supervised Regression
+
+# b) Sort emails into spam / not spam: Supervised Classification
+
+# c) Find groups of similar customers, without any labels: Unsupervised Clustering
+
+# d) Guess how many minutes a delivery will take: Supervised Regression
+
+# e) Decide if a photo shows a cat or a dog: Supervised Classification
+
+# f) Find unusual bank transactions without knowing which ones are fraud: Unsupervised Anamaly detection
