@@ -1,3 +1,4 @@
+from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 from pathlib import Path
 import pandas as pd
@@ -95,3 +96,46 @@ print(new_model.predict(pd.DataFrame(
 # Ans: 70 m2 apt 8km from  center - 2714093 kr
 # Ans: 70 m2 apt 1km from  center - 3502956 kr
 # Ans: Difference in price: 7,88,863 kr
+
+# ------------------------------------------------
+
+# DAY2
+# Exercise 1
+# Prepare the apartments. y is price_kr. X is all the other columns. district is text, so turn it into
+# numbers with pd.get_dummies(..., dtype=int). Print X.columns.
+
+# Steps: 1. convert district column from text to int 2. Use all the column except price_kr as features(X) 3. Use price_kr as the label 4. print X.columns
+
+apt_dummies = pd.get_dummies(apt, dtype=int)
+X = apt_dummies.drop(columns=['price_kr'])
+print(X.columns)
+# Ans: Five columns in district created with values 0s and 1s
+
+# ------------------------------------------------------------
+# Exercise 2
+# Split into training and test data: test_size=0.2, random_state=42. Print how many rows each part has.
+y = apt['price_kr']
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+print(X_test.shape, X_train.shape, y_test.shape, y_train.shape)
+# Ans: train rows - 320, test rows - 80
+# ----------------------------------------------------------
+
+# Excercise 4
+# Train a LinearRegression on the training data. Print the R² score on the test data with
+# model.score(X_test, y_test).
+
+reg = LinearRegression()
+reg.fit(X_train, y_train)
+print(reg.score(X_test, y_test))
+# Ans:  R2 share of error removed - 0.932
+
+# ------------------------------------------------------------
+# Excercise 4
+
+# Print each coefficient next to its column name: pd.Series(reg.coef_, index=X.columns). How much
+# does a balcony add? How much does one extra km from the centre cost?
+print(pd.Series(reg.coef_, index=X.columns))
+
+# Ans: balcony add cost +146376 kr, every km from centre add cost -108986 kr, same area  more rooms cost -59924 (more rooms means smaller room)
+#---------------------------------------------------------------
