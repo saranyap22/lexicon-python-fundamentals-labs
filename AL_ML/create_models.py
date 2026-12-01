@@ -1,5 +1,5 @@
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, LogisticRegression
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -139,7 +139,7 @@ print(reg.score(X_test, y_test))
 print(pd.Series(reg.coef_, index=X.columns))
 
 # Ans: balcony add cost +146376 kr, every km from centre add cost -108986 kr, same area  more rooms cost -59924 (more rooms means smaller room)
-#---------------------------------------------------------------
+# ---------------------------------------------------------------
 
 # Excercise 5
 # Predict the price of a new apartment: 65 m², 3 rooms, floor 2, built 1995, in Luthagen, 1.8 km from
@@ -147,22 +147,22 @@ print(pd.Series(reg.coef_, index=X.columns))
 
 # Steps: 1. Create one new input data 2. Run predict on moeld reg for the created input
 new_input = pd.DataFrame({
-'area_m2': [65],
-'rooms': [3],
-'floor': [2],
-'year_built': [1995],
-'distance_center_km': [1.8],
-'balcony': [1],
-'monthly_fee_kr': [3500],
-'district_Centrum': [0],
-'district_Eriksberg': [0],
-'district_Gottsunda': [0],
-'district_Luthagen': [1],
-'district_Sävja': [0]
+    'area_m2': [65],
+    'rooms': [3],
+    'floor': [2],
+    'year_built': [1995],
+    'distance_center_km': [1.8],
+    'balcony': [1],
+    'monthly_fee_kr': [3500],
+    'district_Centrum': [0],
+    'district_Eriksberg': [0],
+    'district_Gottsunda': [0],
+    'district_Luthagen': [1],
+    'district_Sävja': [0]
 })
 print(reg.predict(new_input))
 # Ans: Predicted price of new apt: 32,96,615 kr
-#------------------------------------------------------
+# ------------------------------------------------------
 
 # Excercise 6
 # Now the webshop. How many customers churned (left) and how many stayed? Use value_counts()
@@ -172,4 +172,27 @@ print(churn.shape)
 print(churn['churned'].value_counts())
 # Ans: left = 166, stayed = 834
 
-#-------------------------------------------------------
+# -------------------------------------------------------
+# Excercise 7
+# Classification: X is all columns except customer_id and churned, y is churned. Split with
+# test_size=0.2, random_state=42 and stratify=y. Train a LogisticRegression(max_iter=1000) and print the accuracy on the test data.
+X = churn.drop(columns=['customer_id', 'churned'])
+y = churn['churned']
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+clas_model = LogisticRegression(max_iter=1000)
+clas_model.fit(X_train, y_train)
+print(clas_model.score(X_test, y_test))
+# Ans: Accuracy : 0.86
+
+# -------------------------------------------------------------
+# Excercise 8
+# Print predict_proba for the first 5 test customers next to the prediction. What do the two numbers
+# in each row mean?
+
+# Steps: 1. create input with first 5 test customers 2. predit on class_model
+input_customers = X_test.head(5)
+print(clas_model.predict(input_customers),
+      clas_model.predict_proba(input_customers))
+# Ans: [0 0 0 0 0] All 5 customers predicted to stay, predict.proba() gives the probability of staying and churning
+# ----------------------------------------------------------------
