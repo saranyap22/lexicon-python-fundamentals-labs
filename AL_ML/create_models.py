@@ -84,3 +84,14 @@ print(model.predict(pd.DataFrame({'area_m2': [30, 70, 120]})))
 # Calc = 120 -70 = 50 : 5074958 - (50 * coeff) = 1908604 kr
 
 # ---------------------------------------------
+
+new_model = LinearRegression()
+new_model.fit(apt[['area_m2', 'distance_center_km']], apt['price_kr'])
+print(new_model.coef_, new_model.intercept_)
+print(new_model.predict(pd.DataFrame(
+    {'area_m2': [70], 'distance_center_km': [8]})))
+print(new_model.predict(pd.DataFrame(
+    {'area_m2': [70], 'distance_center_km': [1]})))
+# Ans: 70 m2 apt 8km from  center - 2714093 kr
+# Ans: 70 m2 apt 1km from  center - 3502956 kr
+# Ans: Difference in price: 7,88,863 kr
