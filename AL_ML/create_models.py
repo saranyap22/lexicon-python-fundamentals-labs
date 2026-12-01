@@ -8,6 +8,7 @@ import seaborn as sns
 
 DATA = Path(__file__).parent
 apt = pd.read_csv(DATA/"apartments.csv")
+churn = pd.read_csv(DATA/"churn.csv")
 print(sklearn.__version__)
 # Ans: 1.9.1
 print(pd.__version__)
@@ -139,3 +140,36 @@ print(pd.Series(reg.coef_, index=X.columns))
 
 # Ans: balcony add cost +146376 kr, every km from centre add cost -108986 kr, same area  more rooms cost -59924 (more rooms means smaller room)
 #---------------------------------------------------------------
+
+# Excercise 5
+# Predict the price of a new apartment: 65 m², 3 rooms, floor 2, built 1995, in Luthagen, 1.8 km from
+# the centre, with balcony, fee 3500 kr. Tip: build a one-row DataFrame with exactly the same columns as X.
+
+# Steps: 1. Create one new input data 2. Run predict on moeld reg for the created input
+new_input = pd.DataFrame({
+'area_m2': [65],
+'rooms': [3],
+'floor': [2],
+'year_built': [1995],
+'distance_center_km': [1.8],
+'balcony': [1],
+'monthly_fee_kr': [3500],
+'district_Centrum': [0],
+'district_Eriksberg': [0],
+'district_Gottsunda': [0],
+'district_Luthagen': [1],
+'district_Sävja': [0]
+})
+print(reg.predict(new_input))
+# Ans: Predicted price of new apt: 32,96,615 kr
+#------------------------------------------------------
+
+# Excercise 6
+# Now the webshop. How many customers churned (left) and how many stayed? Use value_counts()
+# on churned.
+print(churn.head())
+print(churn.shape)
+print(churn['churned'].value_counts())
+# Ans: left = 166, stayed = 834
+
+#-------------------------------------------------------
