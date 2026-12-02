@@ -3,6 +3,7 @@ from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.tree import DecisionTreeClassifier, export_text
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -11,7 +12,8 @@ import seaborn as sns
 
 DATA = Path(__file__).parent
 apt = pd.read_csv(DATA/"apartments.csv")
-churn = pd.read_csv(DATA/"churn.csv")
+churn_raw = pd.read_csv(DATA/"churn.csv")
+churn = churn_raw.copy()
 print(sklearn.__version__)
 # Ans: 1.9.1
 print(pd.__version__)
@@ -233,8 +235,47 @@ k_means_clus_model = KMeans(n_clusters=3, n_init=10, random_state=42)
 scaled_input = StandardScaler().fit_transform(X_clus)
 churn['churn_group'] = k_means_clus_model.fit_predict(scaled_input)
 print(churn['churn_group'])
-print(churn.groupby('churn_group')[['orders_last_year','avg_order_value','churned']].agg(['count','mean']))
+print(churn.groupby('churn_group')[
+      ['orders_last_year', 'avg_order_value', 'churned']].agg(['count', 'mean']))
 
 # Ans: group 0 (527 customers) - 5 orders and 456 kr order value, group 1(291 customers) - 11 orders and 460 kr order value, group 2 (182 customers)- 7 orders and 960 order value
 # Ans: group 0 has less orders and less order value, group 1 has high orders but less order value, group 1 has medium orders but high value
 # Ans: group group 0 has the highest churned average 0.21. ( 21% of customer might leave)
+
+# ---------------------------------------------------------
+
+# Exercise 12 (challenge)
+# Try KNeighborsClassifier with n_neighbors 1, 5 and 15 on the churn data. Print the accuracy for
+# each. Which k is best?
+
+# Plan steps: step 1: Identify input (X - all except customer id and churned, y- churned)
+# step 2: Use KNeighborsClassifier with n_neighbours
+X_neigh = churn_raw.drop(columns=['customer_id', 'churned'])
+y_neigh = churn_raw['churned']
+X_neigh_train, X_neigh_test, y_neigh_train, y_neigh_test = train_test_split(
+    X_neigh, y_neigh, test_size=0.2, random_state=42, stratify=y)
+print(len(X_neigh_train), len(y_neigh_train),
+      len(X_neigh_test), len(y_neigh_test))
+k_neigh_model1 = KNeighborsClassifier(n_neighbors=1)
+k_neigh_model1.fit(X_neigh_train, y_neigh_train)
+print(k_neigh_model1.score(X_neigh_test, y_neigh_test))
+Ans: 0.745
+
+k_neigh_model2 = KNeighborsClassifier(n_neighbors=5)
+k_neigh_model2.fit(X_neigh_train, y_neigh_train)
+print(k_neigh_model2.score(X_neigh_test, y_neigh_test))
+Ans: 0.83
+
+k_neigh_model3 = KNeighborsClassifier(n_neighbors=15)
+k_neigh_model3.fit(X_neigh_train, y_neigh_train)
+print(k_neigh_model3.score(X_neigh_test, y_neigh_test))
+Ans: 0.83
+
+k_neigh_model4 = KNeighborsClassifier(n_neighbors=50)
+k_neigh_model4.fit(X_neigh_train, y_neigh_train)
+print(k_neigh_model4.score(X_neigh_test, y_neigh_test))
+Ans: 0.835
+# Ans: Accuracy for k=1 (0.745),k=5 (0.83), k=15 (0.83), k=50(0.835)
+# Ans: K=5,15 best with Accuracy (0.83), k=1(0.745) is the worst, k=50  (0.835) same as model stays
+
+# -----------------------------------------
