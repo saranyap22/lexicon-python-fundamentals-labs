@@ -1,5 +1,8 @@
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
 from pathlib import Path
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -196,3 +199,42 @@ print(clas_model.predict(input_customers),
       clas_model.predict_proba(input_customers))
 # Ans: [0 0 0 0 0] All 5 customers predicted to stay, predict.proba() gives the probability of staying and churning
 # ----------------------------------------------------------------
+
+# Excercise 9
+# Train a DecisionTreeClassifier(max_depth=3, random_state=42) on the same data. Compare its
+# accuracy with the logistic regression.
+
+tree_model = DecisionTreeClassifier(max_depth=3, random_state=42)
+
+tree_model.fit(X_train, y_train)
+print(tree_model.score(X_test, y_test))
+# Ans: Accuracy 0.855 (Almost matches with Logistic Regression model)
+
+# -------------------------------------------------------------------
+# Excercise 10
+# Print the tree as text with export_text(tree, feature_names=list(Xc.columns)). Which feature does
+# the tree ask about first? Does that make sense for a webshop?
+
+print(export_text(tree_model, feature_names=list(X.columns)))
+# Ans: days_since_last_order <= 185.50
+# ------------------------------------------------------------------
+
+# Excercise 11
+# Unsupervised: use KMeans(n_clusters=3, n_init=10, random_state=42) to find 3 groups of
+# customers, using only orders_last_year and avg_order_value. Scale them first with StandardScaler.
+# Add the group as a new column and print the average of each group with groupby. Describe the
+# three groups in words.
+
+# Steps: 1. The model to create is KMean(n_clusters=3,n_init=10,random_state=42)
+# 2. Input 'orders_last_year' and 'avg_order_value'
+# 3. Use standardsscaler to weigh decision on the same kind of output
+X_clus = pd.DataFrame(churn[['orders_last_year', 'avg_order_value']])
+k_means_clus_model = KMeans(n_clusters=3, n_init=10, random_state=42)
+scaled_input = StandardScaler().fit_transform(X_clus)
+churn['churn_group'] = k_means_clus_model.fit_predict(scaled_input)
+print(churn['churn_group'])
+print(churn.groupby('churn_group')[['orders_last_year','avg_order_value','churned']].agg(['count','mean']))
+
+# Ans: group 0 (527 customers) - 5 orders and 456 kr order value, group 1(291 customers) - 11 orders and 460 kr order value, group 2 (182 customers)- 7 orders and 960 order value
+# Ans: group 0 has less orders and less order value, group 1 has high orders but less order value, group 1 has medium orders but high value
+# Ans: group group 0 has the highest churned average 0.21. ( 21% of customer might leave)
