@@ -73,3 +73,30 @@ print(pd.DataFrame(confuction_matrix))
 # Ans: 0 predicted as 4 1 times(mix of 0 and 4 - confusion)
 # Ans: 6 predicted as 8 1 times(mix of 6 and 8 - confusion)
 # ------------------------------------------------------
+
+# Exercise 5
+# Try different network sizes: (5,), (20,), (100,) and (100, 50). Print the accuracy for each. Does
+# bigger always mean better?
+layer_list = [(5,), (20,), (100,), (100, 50)]
+
+for layer in layer_list:
+    mlp_model2 = MLPClassifier(
+        hidden_layer_sizes=layer, max_iter=1000, random_state=42)
+    mlp_model2.fit(X_train, y_train)
+    print(mlp_model2.score(X_test, y_test))
+# Ans: (5,) - 0.928, (20,) - 0.981, (100,) - 0.981, (100,50) - 0.981
+# Warning : ConvergenceWarning: Stochastic Optimizer: Maximum iterations (1000)
+
+# -----------------------------------------------------
+# Exercise 6
+# Plot how the network learned: plt.plot(mlp.loss_curve_), with 'epoch' and 'loss' as axis labels. What
+# happens to the loss over time? How many epochs did it train (mlp.n_iter_)?
+plt.plot(mlp_model.loss_curve_)
+plt.show()
+
+# Ans: The loss started at 2.0, drops fast at the start and flattens out.
+# Ans: Training stopped when the loss does not improve any more at 350 epochs.
+
+# --------------------------------------------------------
+
+
