@@ -5,6 +5,7 @@ from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
+from sklearn.metrics import confusion_matrix
 
 DATA = Path(__file__).parent
 digits = load_digits()
@@ -49,7 +50,7 @@ y = digits.target
 X_scaled = (digits.data / 16)
 print(X_scaled.max(), X_scaled.min())
 X_train, X_test, y_train, y_test = train_test_split(
-    X_scaled, y, random_state=42, stratify=y)
+    X_scaled, y, test_size=0.2, random_state=42, stratify=y)
 mlp_model = MLPClassifier(hidden_layer_sizes=(
     50,), max_iter=1000, random_state=42)
 mlp_model.fit(X_train, y_train)
@@ -59,3 +60,16 @@ print(mlp_model.score(X_test, y_test))
 # Ans: 0.982 (After scaling the input)
 
 # ----------------------------------------------------
+# Exercise 4
+# Print the confusion matrix for the network. Which digits does it mix up?
+prediction = mlp_model.predict(X_test)
+print(prediction, len(X_test))
+confuction_matrix = confusion_matrix(y_test, prediction)
+print(pd.DataFrame(confuction_matrix))
+
+# Ans : The big numbers are on the disgonal (Correct predition)
+# Ans: The row shows the digit and the coloumn show the prediction
+# Ans: 1 predicted as 8 2 times(mix of 1 and 8 - confusion)
+# Ans: 0 predicted as 4 1 times(mix of 0 and 4 - confusion)
+# Ans: 6 predicted as 8 1 times(mix of 6 and 8 - confusion)
+# ------------------------------------------------------
