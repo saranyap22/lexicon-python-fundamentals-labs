@@ -1,5 +1,6 @@
 from pathlib import Path
 import pandas as pd
+import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
@@ -93,10 +94,24 @@ for layer in layer_list:
 # happens to the loss over time? How many epochs did it train (mlp.n_iter_)?
 plt.plot(mlp_model.loss_curve_)
 plt.show()
+print(mlp_model.n_iter_)
 
 # Ans: The loss started at 2.0, drops fast at the start and flattens out.
 # Ans: Training stopped when the loss does not improve any more at 350 epochs.
 
 # --------------------------------------------------------
+# Exercise 7
+# Find the first test image the network gets wrong. Show it, and print the real digit and the
+# network's guess. Would you have guessed right?
 
+print(type(prediction), type(y_test))
+mask = prediction != y_test
+print(y_test.shape)
+print(np.where(mask))
+# Ans: 36 is the fist position of failed test
+print(prediction[36], y_test[36])
+# Ans: The real Digit is 6 Guessed as 8
+plt.imshow(X_test[36].reshape(8, 8), cmap="Greys")
+plt.show()
 
+# -----------------------------------------------------
