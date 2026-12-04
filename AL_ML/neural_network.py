@@ -6,8 +6,9 @@ from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.neural_network import MLPClassifier
-from sklearn.metrics import confusion_matrix
-
+from sklearn.metrics import confusion_matrix, recall_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
 DATA = Path(__file__).parent
 digits = load_digits()
 churn = pd.read_csv(DATA/"churn.csv")
@@ -115,3 +116,53 @@ plt.imshow(X_test[36].reshape(8, 8), cmap="Greys")
 plt.show()
 
 # -----------------------------------------------------
+# Exercise 8
+# Scaling matters. Train MLPClassifier(hidden_layer_sizes=(20,), max_iter=1000, random_state=42)
+# on the churn data (same split as before, with stratify), first without scaling, then in a pipeline with
+# StandardScaler: make_pipeline(StandardScaler(), MLPClassifier(...)). Compare accuracy and recall for churn = 1.
+
+# Plan: steps: 1. create test and train data split for churn data 2. Train MLPClassifier with and without standard scalar
+X = churn.drop(columns=['churned', 'customer_id'])
+y = churn['churned']
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+mlp_churn_model = MLPClassifier(
+    hidden_layer_sizes=(20,), max_iter=1000, random_state=42)
+mlp_churn_model.fit(X_train, y_train)
+
+mlp_churn_scaled_model = make_pipeline(StandardScaler(), MLPClassifier(
+    hidden_layer_sizes=(20,), max_iter=1000, random_state=42))
+mlp_churn_scaled_model.fit(X_train, y_train)
+
+print(mlp_churn_model.score(X_test, y_test))
+print(mlp_churn_scaled_model.score(X_test, y_test))
+
+prediction_mlp_churn_model = mlp_churn_model.predict(X_test)
+prediction_mlp_churn_scaled_model = mlp_churn_scaled_model.predict(X_test)
+print(recall_score(y_test, prediction_mlp_churn_model))
+print(confusion_matrix(y_test, prediction_mlp_churn_model))
+
+print(recall_score(y_test, prediction_mlp_churn_scaled_model))
+print(confusion_matrix(y_test, prediction_mlp_churn_scaled_model))
+# Ans: Accuracy for both mlp with and without scaling is 0.85
+# Ans: recall without scaling is 0.12(4 churns predicted) and with scaling 0.24 (8 churns predicted). If we would have checked with accuracy, chrun predction result might be hided.
+
+# -------------------------------------------------------
+
+# Exercise 9 · written answer
+# The webshop asks: 'Should we use a neural network to predict churn, or the logistic regression
+# from earlier?' Give your advice and two reasons.
+
+logis_churn_model = make_pipeline(
+    StandardScaler(), LogisticRegression(max_iter=1000))
+logis_churn_model.fit(X_train, y_train)
+print(logis_churn_model.score(X_test, y_test))
+preidiction_logis_churn_model = logis_churn_model.predict(X_test)
+print(confusion_matrix(y_test, preidiction_logis_churn_model))
+print(recall_score(y_test, preidiction_logis_churn_model))
+# Ans: Logistic regression model Accuracy: 0.86, recall score 0.27 (9 churn predicted)
+# Ans: Neural network model Accuracy: 0.85 , recall score 0.24 (8 churn predicted)
+# The logictic regression is the best model for chun prediction than neural network
+
+# ----------------------------------------------------------
+
