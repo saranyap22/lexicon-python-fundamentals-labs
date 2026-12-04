@@ -4,14 +4,16 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
-from sklearn.neural_network import MLPClassifier
+from sklearn.linear_model import LogisticRegression, LinearRegression
+from sklearn.neural_network import MLPClassifier, MLPRegressor
 from sklearn.metrics import confusion_matrix, recall_score
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
+
 DATA = Path(__file__).parent
 digits = load_digits()
 churn = pd.read_csv(DATA/"churn.csv")
+apt = pd.read_csv(DATA/"apartments.csv")
 
 # Exercise 1
 # Look at the data: print digits.data.shape and digits.target[:10]. Then show the first image with
@@ -166,3 +168,33 @@ print(recall_score(y_test, preidiction_logis_churn_model))
 
 # ----------------------------------------------------------
 
+# Exercise 10 (challenge)
+# Try MLPRegressor on the apartments (get_dummies, the same split as before), in a pipeline with
+# StandardScaler, hidden_layer_sizes=(50, 50), max_iter=5000, random_state=42. Compare R²
+# with LinearRegression. Tip: also try scaling y.
+
+# Plan: steps: 1. Get the input after dummies for district 2. spit train test data 3. Create MLPRegressor to find numeric number via neural network training
+
+# MLP Regressor model
+X_dummies = pd.get_dummies(apt, dtype=int)
+X = X_dummies.drop(columns=['price_kr'])
+y = apt['price_kr'] / 1000000
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+mlp_reg_model = make_pipeline(StandardScaler(), MLPRegressor(
+    hidden_layer_sizes=(50, 50), max_iter=5000, random_state=42))
+mlp_reg_model.fit(X_train, y_train)
+print(mlp_reg_model.score(X_test, y_test))
+prediction_mlp_reg_model = mlp_reg_model.predict(X_test)
+print(prediction_mlp_reg_model)
+
+# Linear Regression Model
+linear_model = make_pipeline(StandardScaler(), LinearRegression())
+linear_model.fit(X_train, y_train)
+print(linear_model.score(X_test, y_test))
+prediction_linear_model = linear_model.predict(X_test)
+print(prediction_linear_model)
+
+# Ans: R2 is 0.90 for MLPRegressor, 0.93 for Linear Regression
+# Ans: Simple model Linear regression wins on this small dataset
+# ------------------------------------------------------
